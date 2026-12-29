@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>내 신도가 너무 허접하다</title>
+<meta name="claude:search" content="뱀서류 액션 게임. 악마가 되어, 혼자 알아서 싸우고 도망치고 넘어지는 허접한 광신이를 카드로 지켜준다. 마을과 던전을 습격하고, 카드와 재능을 가챠로 뽑아 강화한다. 붉은 하늘과 불타는 마을을 그린 만화풍 2D 그림. Vampire Survivors like auto battler with a card hand, deck building and gacha.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<canvas id="cv"></canvas>
+
+<main id="title">
+  <h1>내 신도가<br>너무 허접하다</h1>
+  <form onsubmit="return false">
+    <p>너는 악마다. 하나뿐인 신도를 골라라.</p>
+    <div class="two" role="group" aria-label="광신이 성별"><button type="button" data-sex="f">여자 광신이</button><button type="button" data-sex="m">남자 광신이</button></div>
+    <label for="nm">이름</label><input id="nm" maxlength="8" autocomplete="off" value="광신이">
+    <button type="button" class="big hot" id="go">계약한다</button>
+  </form>
+</main>
+
+<main id="hub">
+  <header><span class="cash"><i class="ic soul" aria-hidden="true"></i><span class="sr">영혼</span><b id="souls">0</b></span><span class="cash"><i class="ic gold" aria-hidden="true"></i><span class="sr">금화</span><b id="gold">0</b></span><button id="back">처음 화면</button><button id="opt">설정</button></header>
+  <div id="page"></div>
+  <nav aria-label="본거지"><button data-tab="raid">습격</button><button data-tab="deck">카드</button><button data-tab="gacha">소환</button><button data-tab="body">재능</button></nav>
+</main>
+
+<div id="hud">
+  <div class="xp"><i id="xp"></i></div>
+  <div class="row"><b id="lv">Lv.1</b><div id="goal"><span>파괴</span><i></i></div><b id="clock">0:00</b><button id="pause" aria-label="일시정지"><i></i><i></i></button></div>
+  <div class="row sub"><span><i class="ic gold" aria-hidden="true"></i><b id="coins">0</b></span><span>처치 <b id="kills">0</b></span></div>
+  <div id="banner"></div>
+</div>
+<p id="tip" hidden></p>
+<div id="hand"></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
