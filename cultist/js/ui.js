@@ -41,12 +41,13 @@ const PAGES = {
   raid() {
     if (!unlocked(selStage)) selStage = 0; const st = STAGES[selStage], mx = Math.min(THREAT_MAX, S.clear[selStage] + 1); selThreat = clamp(selThreat, 0, mx);
     return `<section class="raid"><div class="pic"><canvas id="scene" aria-label="${st.n}"></canvas></div><div class="info"><h2>${st.n}</h2><p>${st.d}</p>
+      <p class="goal"><b>${goalOf(selStage, selThreat).n}</b><span>${goalOf(selStage, selThreat).d}</span></p>
       <div class="pips" role="group" aria-label="습격지 선택">${STAGES.map((s, i) => `<button data-stage="${i}" ${unlocked(i) ? '' : 'disabled'} aria-pressed="${i === selStage}"><b>${i + 1}</b><span>${unlocked(i) ? s.n : '잠김'}</span></button>`).join('')}</div>
       <div class="threat"><button data-th="-1" aria-label="악명 낮추기" ${selThreat ? '' : 'disabled'}>−</button><div><b>악명 ${selThreat}단계</b><span>적 체력 ×${(st.hp * threatMul(selThreat)).toFixed(1)}, 보상 ×${(st.rew * (1 + .25 * selThreat)).toFixed(1)}</span></div><button data-th="1" aria-label="악명 올리기" ${selThreat < mx ? '' : 'disabled'}>+</button></div>
       <button class="big hot" id="start">습격한다</button></div></section>`;
   },
   gacha() {
-    return `<section class="gacha"><div class="altar">${['lich', 'meteor', 'doom'].map((k, i) => cardHTML(k, '', 'fan f' + i)).join('')}</div>
+    return `<section class="gacha"><div class="altar">${['lich', 'dragon', 'reaper'].map((k, i) => cardHTML(k, '', 'fan f' + i)).join('')}</div>
       <h2>심연에서 카드 꺼내기</h2><p>전설 확정까지 <b>${PITY - S.pity}장</b>. 10장을 꺼내면 희귀 이상이 하나는 나온다.</p>
       <div class="two"><button class="big" data-pull="1">한 장<span>${ico.souls}${COST.card1}</span></button><button class="big hot" data-pull="10">열 장<span>${ico.souls}${COST.card10}</span></button></div>
       <dl class="rates">${RARITY.map((r, i) => `<div class="r${i}"><dt>${r.name}</dt><dd>${r.rate}%</dd></div>`).join('')}</dl>
@@ -62,7 +63,7 @@ const PAGES = {
   },
   deck() {
     const all = Object.keys(CARDS).sort((a, b) => (!!S.cards[b] - !!S.cards[a]) || CARDS[b].r - CARDS[a].r);
-    return `<section class="deck"><h2>오늘 쓸 카드 <small>${S.deck.length} / ${DECK}</small></h2><div class="grid">${Array.from({ length: DECK }, (_, i) => S.deck[i] ? `<button data-card="${S.deck[i]}">${cardHTML(S.deck[i], lvTag(S.deck[i]))}</button>` : '<span class="empty">빈자리</span>').join('')}</div>
+    return `<section class="deck"><h2>오늘 쓸 카드 <small>${S.deck.length} / ${DECK}, 소환수 ${S.deck.filter(k => SUMMONS.includes(k)).length}장</small></h2><div class="grid">${Array.from({ length: DECK }, (_, i) => S.deck[i] ? `<button data-card="${S.deck[i]}">${cardHTML(S.deck[i], lvTag(S.deck[i]))}</button>` : '<span class="empty">빈자리</span>').join('')}</div>
       <h2>가진 카드 <small>${Object.keys(S.cards).length} / ${all.length}</small></h2><div class="grid">${all.map(k => S.cards[k] ? `<button data-card="${k}" class="${S.deck.includes(k) ? 'in' : ''}">${cardHTML(k, lvTag(k))}</button>` : `<button data-card="${k}" class="no">${cardHTML(k)}</button>`).join('')}</div></section>`;
   },
 };
@@ -99,7 +100,7 @@ function train(k) { const s = S.stats[k], c = trainGold(s.l); if (s.l >= STAT_MA
 function sheet(id) {
   const d = CARDS[id], c = S.cards[id], inD = S.deck.includes(id); let up = '';
   if (c) { if (c.l >= CARD_MAX) up = '<p class="small">더 강화할 수 없다.</p>'; else { const n = cardDup(id, c.l), gl = cardGold(c.l); up = `<div class="need"><span>강화 재료 ${c.n} / ${n}</span><i style="--p:${Math.min(1, c.n / n)}"></i></div><button class="big hot" data-up="${id}" ${c.n >= n && S.gold >= gl ? '' : 'disabled'}>강화<span>${ico.gold}${fmt(gl)}</span></button>`; } }
-  modal(`<div class="detail">${cardHTML(id)}<div><p class="tag r${d.r}">${RARITY[d.r].name}${c ? ', Lv.' + c.l : ', 아직 없음'}</p><h3>${d.n}</h3><p>${d.d}</p><p class="small">${d.need}초마다 차오른다. ${c ? `위력 ${Math.round(cardPow(c.l) * 100)}%${c.l < CARD_MAX ? ` → ${Math.round(cardPow(c.l + 1) * 100)}%` : ''}` : '소환에서 나온다.'}</p></div></div>${up}<div class="two"><button class="big" data-close>닫기</button>${c ? `<button class="big" data-deck="${id}">${inD ? '덱에서 빼기' : '덱에 넣기'}</button>` : ''}</div>`, d.n);
+  modal(`<div class="detail">${cardHTML(id)}<div><p class="tag r${d.r}">${RARITY[d.r].name}${SUMMONS.includes(id) ? ' 소환수' : ''}${c ? ', Lv.' + c.l : ', 아직 없음'}</p><h3>${d.n}</h3><p>${d.d}</p><p class="small">${d.need}초마다 차오른다. ${c ? `위력 ${Math.round(cardPow(c.l) * 100)}%${c.l < CARD_MAX ? ` → ${Math.round(cardPow(c.l + 1) * 100)}%` : ''}` : '소환에서 나온다.'}</p></div></div>${up}<div class="two"><button class="big" data-close>닫기</button>${c ? `<button class="big" data-deck="${id}">${inD ? '덱에서 빼기' : '덱에 넣기'}</button>` : ''}</div>`, d.n);
 }
 function upCard(id) { const c = S.cards[id]; if (!canUp(id)) return; S.gold -= cardGold(c.l); c.n -= cardDup(id, c.l); c.l++; save(); Sound.play('rare'); hub('deck'); sheet(id); }
 function toggleDeck(id) { const i = S.deck.indexOf(id); if (i >= 0) S.deck.splice(i, 1); else if (S.deck.length >= DECK) return toast('덱이 가득 찼다. 먼저 한 장을 빼라'); else S.deck.push(id); save(); Sound.play('ui'); const y = $('#page').scrollTop; hub('deck'); $('#page').scrollTop = y; }
@@ -113,15 +114,15 @@ function options() { modal(`<h3>설정</h3><button class="big" id="mute">소리 
 // ───────── 습격 ─────────
 function startRaid() {
   if (S.deck.length < DECK) { Sound.play('no'); hub('deck'); return toast(`카드를 ${DECK}장 채워야 한다`); }
-  S.runs++; save(); newRaid(selStage, selThreat, S); g.cam.x = g.c.x; g.cam.y = g.c.y; armed = -1; aim = null; levelOpen = false; show('raid'); buildHand(); layoutHand(); acc = 0;
+  S.runs++; save(); newRaid(selStage, selThreat, S); armed = -1; aim = null; levelOpen = false; show('raid'); buildHand(); layoutHand(); acc = 0;
 }
 function buildHand() { $('#hand').innerHTML = g.hand.map((h, i) => `<button data-slot="${i}"><span class="card"><img alt="" draggable="false"><b></b><i></i></span><kbd>${i + 1}</kbd></button>`).join(''); g.hand.forEach(h => h.el = 0); handEls = [...document.querySelectorAll('[data-slot]')]; }
-let handEls = []; function layoutHand() { HANDH = $('#hand').offsetHeight || 150; }
+let handEls = [], syncN = 0; function layoutHand() { HANDH = $('#hand').offsetHeight || 150; }
 function syncHand() {
   g.hand.forEach((h, i) => { const e = handEls[i], q = e.firstChild; if (h.el !== h.id) { h.el = h.id; q.className = 'card r' + CARDS[h.id].r; q.children[0].src = artURL(h.id); q.children[1].textContent = CARDS[h.id].n; e.setAttribute('aria-label', CARDS[h.id].n); }
     q.children[2].style.transform = `scaleY(${h.ready ? 0 : 1 - h.t / h.need})`; if (h.was !== h.ready) { h.was = h.ready; e.classList.toggle('ready', h.ready); } e.classList.toggle('armed', armed === i); });
-  const c = g.c, p = g.broken / g.things.length; $('#xp').style.transform = `scaleX(${g.xp / g.need})`; $('#lv').textContent = 'Lv.' + g.lv; const m = g.t | 0; $('#clock').textContent = `${m / 60 | 0}:${String(m % 60).padStart(2, '0')}`; $('#coins').textContent = fmt(g.gold); $('#kills').textContent = fmt(g.kills);
-  $('#goal').firstElementChild.textContent = g.boss ? g.boss.def.n : `파괴 ${g.broken} / ${g.things.length}`; $('#goal i').style.transform = `scaleX(${g.boss ? Math.max(0, g.boss.hp / g.boss.max) : p})`; $('#goal').classList.toggle('boss', !!g.boss);
+  const c = g.c, p = progress(); $('#xp').style.transform = `scaleX(${g.xp / g.need})`; $('#lv').textContent = 'Lv.' + g.lv; const m = g.t | 0; $('#clock').textContent = `${m / 60 | 0}:${String(m % 60).padStart(2, '0')}`; $('#coins').textContent = fmt(g.gold); $('#kills').textContent = fmt(g.kills);
+  $('#goal').firstElementChild.textContent = goalText(); $('#goal i').style.transform = `scaleX(${g.boss ? Math.max(0, g.boss.hp / g.boss.max) : p})`; $('#goal').classList.toggle('boss', !!g.boss); $('#room').textContent = g.room?.kind?.[0] || '복도'; $('#left').textContent = g.foes.length; if ((syncN = (syncN + 1) % 12) === 0) drawMini($('#mini'));
   const b = $('#banner'); b.classList.toggle('on', !!g.msg); if (g.msg && b.dataset.m !== g.msg.a) { b.dataset.m = g.msg.a; b.innerHTML = `<b>${g.msg.a}</b><span>${g.msg.b}</span>`; }
   $('#tip').hidden = !(S.runs <= 2 && g.casts < 3 && !g.over); if (g.casts < 3) $('#tip').textContent = armed < 0 ? '차오른 카드를 누르고' : CARDS[g.hand[armed].id].aim === 'self' ? '아무 데나 누르면 광신이에게 쓴다' : '쓸 자리를 누른다';
 }
@@ -153,8 +154,8 @@ function finish() {
   const r = rewards(), i = g.stage, first = r.win && S.clear[i] < 0, up = r.win && g.threat > S.clear[i]; if (first) r.souls += 300; else if (up) r.souls += 100;
   S.souls += r.souls; S.gold += r.gold; if (up) S.clear[i] = g.threat; save(); g.done = true; Sound.play(r.win ? 'win' : 'lose');
   const nx = first && STAGES[i + 1];
-  modal(`<canvas id="end" aria-hidden="true"></canvas><h3>${r.win ? `${g.st.n}, 잿더미가 되다` : `${esc(S.name)}, 쓰러지다`}</h3><p class="dem">“${pick(DEMON[r.win ? 'win' : 'lose'])}”</p>
-    <dl class="res"><div><dt>처치</dt><dd>${fmt(g.kills)}</dd></div><div><dt>파괴</dt><dd>${g.broken}/${g.things.length}</dd></div><div><dt>바보짓</dt><dd>${g.dumbs}번</dd></div><div><dt>쓴 카드</dt><dd>${g.casts}장</dd></div></dl>
+  modal(`<canvas id="end" aria-hidden="true"></canvas><h3>${r.win ? `${g.st.n}, 무너지다` : `${esc(S.name)}, 쓰러지다`}</h3><p class="dem">“${pick(DEMON[r.win ? 'win' : 'lose'])}”</p>
+    <dl class="res"><div><dt>처치</dt><dd>${fmt(g.kills)}</dd></div><div><dt>되살린 시체</dt><dd>${g.raised}</dd></div><div><dt>바보짓</dt><dd>${g.dumbs}번</dd></div><div><dt>쓴 카드</dt><dd>${g.casts}장</dd></div></dl>
     <p class="gain">${ico.souls}<b>+${fmt(r.souls)}</b> ${ico.gold}<b>+${fmt(r.gold)}</b></p>${first ? `<p class="small">첫 파괴 보상으로 영혼 300을 더 받았다.${nx ? ` 이제 ${nx.n}도 습격할 수 있다.` : ''}</p>` : ''}
     <div class="two"><button class="big" id="home">본거지로</button><button class="big hot" id="again">다시 습격</button></div>`, '습격 결과', 'end');
   const [c, w, h] = fit($('#end')); c.fillStyle = r.win ? '#e8743a' : '#5a1520'; c.fillRect(0, 0, w, h); P(c, r.win ? '#f9b13a' : '#7c1d2b', circ(w / 2, h * .55, h * .5), 0); P(c, '#2a0a10', ell(w / 2, h + 14, w * .7, 44), 0); for (const [x, s] of [[.14, .8], [.27, .6], [.76, .65], [.9, .85]]) { if (r.win) { P(c, '#ff7a24', flame(w * x, h - 14, s * 1.5), 0); P(c, SULFUR, flame(w * x, h - 14, s * .8), 0); } }

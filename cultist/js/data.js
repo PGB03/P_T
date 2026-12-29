@@ -36,10 +36,24 @@ const CARDS = {
   golem:  { n: '저주받은 골렘', r: 2, need: 14, area: 50, aim: 'near', d: '느리고 튼튼한 골렘. 때릴 때마다 땅이 울린다.' },
   meteor: { n: '운석', r: 3, need: 14, area: 155, aim: 'enemy', d: '냅다 하늘에서 바위를 처박는다. 건물도 한 방이다.' },
   tent:   { n: '심연의 촉수', r: 3, need: 13, area: 140, aim: 'enemy', d: '땅에서 촉수가 솟아 7초간 닥치는 대로 내려친다.' },
+  zombie: { n: '썩은 시종', r: 0, need: 7, area: 45, aim: 'near', d: '느리지만 튼튼한 좀비 둘. 물어 죽인 적은 좀비로 되살아난다.' },
+  imp:    { n: '꼬마 악마', r: 0, need: 6, area: 45, aim: 'near', d: '뒤에서 불씨를 던지는 꼬마 셋. 맞은 적은 불이 붙는다.' },
+  swarm:  { n: '박쥐 소환', r: 0, need: 5, area: 45, aim: 'enemy', d: '벽을 넘어 날아가는 박쥐 일곱 마리. 오래 살지는 못한다.' },
+  rally:  { n: '돌격 깃발', r: 0, need: 7, area: 150, aim: 'enemy', d: '깃발을 꽂는다. 8초간 모든 소환수가 그곳으로 몰려가 훨씬 빠르게 싸운다.' },
+  archer: { n: '해골 궁수', r: 1, need: 8, area: 45, aim: 'near', d: '먼 거리에서 활을 쏘는 해골 궁수 둘.' },
+  bknight:{ n: '무덤 기사', r: 1, need: 9, area: 130, aim: 'near', d: '방패를 두드려 주변 적의 공격을 전부 자기에게 끌어온다.' },
+  bomber: { n: '자폭 유령', r: 1, need: 7, area: 60, aim: 'enemy', d: '벽을 통과해 달려들어 터지는 유령 넷. 덩굴과 독안개도 터뜨린다.' },
+  vamp:   { n: '흡혈 집사', r: 2, need: 11, area: 45, aim: 'near', d: '빠르게 베고, 빨아들인 피를 광신이에게 먹인다.' },
+  necro:  { n: '무덤지기', r: 2, need: 12, area: 45, aim: 'near', d: '2초마다 가까운 시체를 해골병사로 일으킨다. 시체 폭발과 재료를 두고 다툰다.' },
+  spider: { n: '거미 여왕', r: 2, need: 12, area: 45, aim: 'enemy', d: '거미줄로 적을 느리게 하고, 새끼 거미를 계속 낳는다.' },
+  reaper: { n: '사신', r: 3, need: 16, area: 60, aim: 'enemy', d: '큰 낫으로 주변을 벤다. 체력이 30% 아래인 적은 즉시 죽는다. 보스는 예외.' },
+  gate:   { n: '지옥문', r: 3, need: 18, area: 60, aim: 'near', d: '문을 연다. 14초 동안 지옥견과 꼬마 악마가 계속 쏟아져 나온다.' },
+  dragon: { n: '뼈 용', r: 3, need: 18, area: 70, aim: 'enemy', d: '벽을 넘나들며 불을 뿜는 용. 부르고 나면 광신이는 필요 없어 보인다.' },
   lich:   { n: '리치 강림', r: 3, need: 16, area: 50, aim: 'near', d: '저승에서 리치를 부른다. 관통하는 해골불을 쉴 새 없이 쏜다.' },
   doom:   { n: '종말의 나팔', r: 3, need: 18, area: 0, aim: 'any', d: '화면 안의 모든 적에게 피해를 주고 잠시 얼어붙게 한다.' },
 };
-const START_DECK = ['vine', 'skel', 'fire', 'heal', 'slap', 'whip', 'wall', 'meteor'];
+const START_DECK = ['skel', 'zombie', 'imp', 'rally', 'vine', 'heal', 'whip', 'meteor'];
+const SUMMONS = ['skel', 'zombie', 'imp', 'swarm', 'archer', 'bknight', 'bomber', 'hound', 'doll', 'vamp', 'necro', 'spider', 'golem', 'lich', 'reaper', 'gate', 'dragon'];
 const cardPow = lv => 1 + .2 * (lv - 1);
 const cardGold = lv => Math.round(60 * Math.pow(1.45, lv - 1));
 const cardDup = (id, lv) => Math.max(1, Math.ceil(CARD_DUPS[lv - 1] * RARITY[CARDS[id].r].dup));
@@ -53,7 +67,7 @@ const STATS = {
   atk:  { n: '신앙심', d: '저주의 위력' },
   has:  { n: '암송', d: '저주를 거는 속도' },
   spd:  { n: '발재간', d: '이동 속도' },
-  wis:  { n: '판단력', d: '반응, 회피, 바보짓 빈도' },
+  wis:  { n: '판단력', d: '중요한 순간에 바보짓을 참는 힘' },
   luk:  { n: '탐욕', d: '금화 획득량과 줍는 범위' },
 };
 const trainGold = lv => Math.round(35 * Math.pow(1.24, lv - 1));
@@ -81,11 +95,14 @@ const BLESS = {
   pow:   { n: '악마의 분노', d: '카드 위력 +18%', max: 5, i: 'meteor' },
   area:  { n: '악마의 손 크기', d: '카드 범위 +10%', max: 4, i: 'slap' },
   army:  { n: '망자의 행군', d: '소환수의 체력과 공격력 +30%', max: 4, i: 'skel' },
+  more:  { n: '덤으로 하나 더', d: '무리로 나오는 소환수가 하나 늘어난다', max: 2, i: 'zombie' },
+  long:  { n: '퇴근 없는 저승', d: '소환수가 30% 오래 버틴다', max: 3, i: 'necro' },
+  pop:   { n: '마지막 봉사', d: '소환수가 쓰러질 때 폭발한다', max: 3, i: 'corpse' },
   hp:    { n: '두꺼운 살가죽', d: '최대 체력 +25%, 그만큼 회복', max: 5, i: 'heal' },
   atk:   { n: '맹신', d: '광신이의 공격력 +22%', max: 5, i: 'atk' },
   has:   { n: '속사포 암송', d: '광신이의 공격 속도 +16%', max: 5, i: 'fear' },
   spd:   { n: '도망의 달인', d: '이동 속도 +9%', max: 4, i: 'spd' },
-  wis:   { n: '회초리 교육', d: '판단력 +12%p, 바보짓이 줄어든다', max: 4, i: 'whip' },
+  wis:   { n: '회초리 교육', d: '판단력 +12%p, 중요한 순간에 덜 넘어진다', max: 4, i: 'whip' },
   mag:   { n: '줍는 버릇', d: '줍는 범위 +40%', max: 3, i: 'mag' },
   vamp:  { n: '피 맛', d: '적이 죽을 때마다 체력을 조금 회복한다', max: 4, i: 'shield' },
 };
@@ -118,35 +135,54 @@ const FOES = {
 };
 
 // foes: [종류, 등장 시작(초), 비중]
+// 방: [이름, 소품들, 배치]. floor: grass / slab, wall: leaf / stone
 const STAGES = [
-  { id: 'village', n: '변두리 마을', d: '감자가 유명한 평화로운 마을. 오늘까지만.', hp: 1, dmg: .85, rew: 1, boss: 'chief',
-    ground: '#8a9a4b', dark: '#75853c', light: '#a3b05c', path: '#c9a871', things: ['house', 'mill', 'barn'], deco: 'flower',
-    foes: [['farmer', 0, 6], ['dog', 25, 3], ['militia', 60, 3], ['hunter', 90, 2]] },
-  { id: 'dungeon', n: '초보자 던전', d: '모험가가 오기 전에 먼저 턴다. 상도덕은 없다.', hp: 1.7, dmg: 1.15, rew: 1.6, boss: 'mino',
-    ground: '#4d6a70', dark: '#3f5960', light: '#628288', path: '#7d8f8a', things: ['chest', 'tent', 'crystal'], deco: 'bone',
-    foes: [['slime', 0, 5], ['goblin', 0, 4], ['bat', 35, 4], ['spear', 60, 3]] },
-  { id: 'abbey', n: '설산 수도원', d: '기도 소리가 거슬린다. 우리 쪽 기도가 더 정성스럽다.', hp: 2.4, dmg: 1.35, rew: 2.4, boss: 'bishop',
-    ground: '#c5d3da', dark: '#aebfc9', light: '#dde7ea', path: '#a9a59d', things: ['chapel', 'statue', 'bell'], deco: 'pine',
-    foes: [['novice', 0, 6], ['paladin', 30, 3], ['priest', 45, 2], ['hunter', 70, 2]] },
-  { id: 'forest', n: '엘프의 숲', d: '자연을 사랑하는 자들. 그런데 자연은 불에 잘 탄다.', hp: 3.6, dmg: 1.65, rew: 3.5, boss: 'queen',
-    ground: '#3f6b4a', dark: '#33593d', light: '#54835c', path: '#7b7a4e', things: ['treehouse', 'mushroom', 'statue'], deco: 'fern',
-    foes: [['wolf', 0, 5], ['elf', 0, 3], ['treant', 40, 2], ['bat', 60, 2]] },
-  { id: 'castle', n: '왕도', d: '여기만 무너뜨리면 세상은 끝이다. 물론 시작이기도 하다.', hp: 5.2, dmg: 2, rew: 5, boss: 'hero',
-    ground: '#a88f7a', dark: '#957c68', light: '#bda58f', path: '#a13f38', things: ['tower', 'chapel', 'house'], deco: 'flag',
-    foes: [['soldier', 0, 6], ['knight', 30, 3], ['mage', 45, 3], ['priest', 80, 1], ['elf', 100, 2]] },
+  { id: 'village', n: '변두리 마을', d: '감자가 유명한 평화로운 마을. 오늘까지만.', hp: 1.15, dmg: 1.25, rew: 1, boss: 'chief', pack: 8,
+    ground: '#8a9a4b', dark: '#75853c', light: '#a3b05c', path: '#c9a871', rug: '#a2703d', floor: 'grass', wall: 'leaf', cap: '#3f5c2c', capL: '#567a39', capH: '#7c9c4d', blob: 1, dim: .12, things: ['house', 'mill', 'barn'], deco: 'flower',
+    gate: ['마을 어귀', ['flower', 'crate', 'sign'], ''], lair: ['촌장네 마당', ['barrel', 'crate', 'hay'], 'ring'],
+    rooms: [['감자밭', ['crop', 'flower'], 'rows'], ['헛간 뒤', ['hay', 'barrel'], 'grid'], ['장터', ['crate', 'pot', 'barrel'], 'grid'], ['공동묘지', ['grave', 'flower'], 'grid'], ['양조장', ['barrel', 'pot'], ''], ['빨래터', ['pot', 'flower', 'bench'], 'ring']],
+    foes: [['farmer', 0, 6], ['dog', 20, 3], ['militia', 35, 3], ['hunter', 50, 2]] },
+  { id: 'dungeon', n: '초보자 던전', d: '모험가가 오기 전에 먼저 턴다. 상도덕은 없다.', hp: 2.7, dmg: 2.3, rew: 1.6, boss: 'mino', pack: 9,
+    ground: '#5b767a', dark: '#4d676c', light: '#6b878a', path: '#6f7b78', rug: '#7a4a3a', floor: 'slab', wall: 'stone', cap: '#1f2b33', capL: '#34454d', face: '#7b8c8c', dim: .5, things: ['chest', 'tent', 'crystal'], deco: 'bone',
+    gate: ['던전 입구', ['crate', 'torch', 'bone'], ''], lair: ['미노타우로스의 방', ['bone', 'torch', 'cage'], 'ring'],
+    rooms: [['고블린 식당', ['table', 'pot', 'barrel'], 'grid'], ['감옥', ['cage', 'bone'], 'grid'], ['버섯 동굴', ['shroom', 'bone'], 'rows'], ['창고', ['crate', 'barrel'], 'grid'], ['훈련장', ['rack', 'crate'], 'ring'], ['잊힌 무덤', ['grave', 'bone', 'torch'], 'grid']],
+    foes: [['slime', 0, 5], ['goblin', 0, 4], ['bat', 20, 3], ['spear', 35, 3]] },
+  { id: 'abbey', n: '설산 수도원', d: '기도 소리가 거슬린다. 우리 쪽 기도가 더 정성스럽다.', hp: 5, dmg: 3.3, rew: 2.4, boss: 'bishop', pack: 9,
+    ground: '#c9c4ba', dark: '#b9b3a8', light: '#d9d5cb', path: '#aebbc4', rug: '#3f6b8c', floor: 'slab', wall: 'stone', cap: '#dfe9ed', capL: '#f6fafa', face: '#8f9aa5', dim: .14, things: ['statue', 'bell', 'chapel'], deco: 'pine',
+    gate: ['눈 덮인 정문', ['pine', 'crate', 'torch'], ''], lair: ['대예배당', ['torch', 'bench'], 'rows'],
+    rooms: [['예배실', ['bench', 'torch'], 'rows'], ['도서실', ['shelf', 'table'], 'grid'], ['수사들의 무덤', ['grave', 'pine'], 'grid'], ['식당', ['table', 'pot'], 'grid'], ['약초밭', ['crop', 'pot'], 'rows'], ['포도주 창고', ['barrel', 'crate'], 'grid']],
+    foes: [['novice', 0, 6], ['paladin', 25, 3], ['priest', 30, 1.6], ['hunter', 40, 2]] },
+  { id: 'forest', n: '엘프의 숲', d: '자연을 사랑하는 자들. 그런데 자연은 불에 잘 탄다.', hp: 8, dmg: 4.5, rew: 3.5, boss: 'queen', pack: 10,
+    ground: '#4a7a50', dark: '#3d6944', light: '#5f9162', path: '#8a8656', rug: '#7a4a3a', floor: 'grass', wall: 'leaf', cap: '#1d3b2e', capL: '#2b5540', capH: '#447a58', blob: 1, dim: .34, things: ['treehouse', 'mushroom', 'statue'], deco: 'fern',
+    gate: ['숲 가장자리', ['fern', 'shroom'], ''], lair: ['여왕의 뜰', ['flower', 'shroom', 'torch'], 'ring'],
+    rooms: [['사냥꾼 야영지', ['rack', 'crate', 'torch'], 'ring'], ['버섯 군락', ['shroom', 'fern'], 'rows'], ['고대 석상 터', ['grave', 'fern'], 'grid'], ['엘프 과수원', ['crop', 'flower'], 'rows'], ['늑대 굴', ['bone', 'fern'], ''], ['달빛 샘', ['flower', 'pot', 'fern'], 'ring']],
+    foes: [['wolf', 0, 5], ['elf', 0, 3], ['treant', 25, 2], ['bat', 40, 2]] },
+  { id: 'castle', n: '왕도', d: '여기만 무너뜨리면 세상은 끝이다. 물론 시작이기도 하다.', hp: 10.5, dmg: 5, rew: 5, boss: 'hero', pack: 11,
+    ground: '#a88f7a', dark: '#99806c', light: '#b89f89', path: '#a13f38', rug: '#a13f38', floor: 'slab', wall: 'stone', cap: '#4a3140', capL: '#6d4a58', face: '#b9a48f', dim: .22, things: ['tower', 'statue', 'house'], deco: 'flag',
+    gate: ['성문 앞', ['flag', 'crate', 'torch'], ''], lair: ['왕좌의 방', ['flag', 'torch'], 'ring'],
+    rooms: [['연회장', ['table', 'pot', 'barrel'], 'grid'], ['무기고', ['rack', 'crate'], 'grid'], ['왕실 서재', ['shelf', 'table'], 'grid'], ['근위대 막사', ['bench', 'rack'], 'rows'], ['왕실 정원', ['flower', 'crop', 'pot'], 'rows'], ['지하 감옥', ['cage', 'bone', 'torch'], 'grid']],
+    foes: [['soldier', 0, 6], ['knight', 20, 3], ['mage', 25, 2.5], ['priest', 50, 1], ['elf', 40, 2]] },
 ];
+// 클리어 조건. 스테이지마다 기본 조건이 다르고, 악명을 올릴 때마다 다음 조건으로 바뀐다
+const GOALS = [
+  { k: 'burn', n: '방화', d: '표시된 건물 6채를 전부 부순다. 보스는 무시해도 된다.' },
+  { k: 'keys', n: '열쇠 찾기', d: '열쇠지기 셋을 잡아 잠긴 보스 방을 열고, 보스를 처치한다.' },
+  { k: 'altar', n: '제단 오염', d: '광신이가 제단 세 곳에서 의식을 마치게 지킨다. 그러면 보스가 뛰쳐나온다.' },
+  { k: 'purge', n: '몰살', d: '맵에 있는 적을 하나도 남기지 않는다.' },
+  { k: 'ward', n: '수호석 파괴', d: '수호석 넷이 서 있는 동안 보스는 무적인 채로 잠들어 있다. 전부 부숴 깨우고 처치한다.' },
+];
+const goalOf = (stage, threat) => GOALS[(stage + threat) % GOALS.length];
 const THREAT_MAX = 15;
 const threatMul = t => Math.pow(1.24, t);
 
-// 바보짓. w: 비중, t: 지속(초)
+// 바보짓. 한가할 때는 멀쩡하다가 위급해지면 터진다. w: 비중, t: 지속(초)
 const DUMB = {
-  trip:  { n: '넘어짐', w: 3, t: 1.4, say: ['으악!', '돌이! 돌이 있었어요!', '로브가 길어서…'] },
-  pray:  { n: '기도 중', w: 3, t: 2.3, say: ['지금은 기도 시간이라…', '악마님 악마님 악마님…', '잠깐만요, 기도 좀 하고'] },
-  shiny: { n: '정신 팔림', w: 2, t: 2.4, say: ['저기 뭐가 반짝였어요!', '앗, 동전이다!', '나비다…'] },
-  brave: { n: '객기', w: 2, t: 2, say: ['나는 선택받은 몸이다!', '다 덤벼라!', '악마님이 보고 계신다!'] },
-  aim:   { n: '헛다리', w: 2, t: 2.4, say: ['저쪽이다!', '맞은 것 같은데요?', '눈 감고 쏘는 중입니다'] },
-  panic: { n: '공황', w: 2, t: 1.6, say: ['으아아아아!', '살려주세요 악마님!', '집에 갈래요!'] },
+  trip:  { n: '넘어짐', w: 5, t: 1.6, say: ['으악!', '하필 여기 돌이!', '로브가 길어서…', '잠깐만 잠깐만 잠깐만'] },
+  pray:  { n: '기도 중', w: 5, t: 2.2, say: ['지금은 기도 시간이라…', '악마님 악마님 악마님…', '위급할수록 기도를!'] },
+  brave: { n: '객기', w: 1.5, t: 1.8, say: ['나는 선택받은 몸이다!', '다 덤벼라!', '악마님이 보고 계신다!'] },
+  aim:   { n: '헛다리', w: 1.5, t: 2.2, say: ['저쪽이다!', '맞은 것 같은데요?', '눈 감고 쏘는 중입니다'] },
 };
+const OMEN = ['어…?', '앗, 발밑이…', '갑자기 신앙심이…', '아 맞다'];
 const LINES = {
   start: ['악마님, 오늘은 자신 있어요!', '저만 믿으세요!', '이번엔 안 넘어질게요!'],
   whip: ['아야! 정신 차렸습니다!', '네! 네! 갑니다!', '맞을 짓을 했습니다!'],
